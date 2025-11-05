@@ -1,0 +1,427 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+    height: 100vh;
+    overflow: hidden;
+}
+
+html {
+    height: 100%;
+    overflow: hidden;
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+header h1 {
+    color: #2E8B57;
+    font-size: 2em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 5px;
+}
+
+#score {
+    font-size: 1.2em;
+    color: #FF6B6B;
+    font-weight: bold;
+}
+
+#game-area {
+    display: flex;
+    gap: 15px;
+    flex: 1;
+    height: calc(100vh - 120px);
+    min-height: 0;
+}
+
+/* Jardín */
+#garden {
+    flex: 2;
+    background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 50%, #228B22 100%);
+    border-radius: 15px;
+    position: relative;
+    padding: 15px;
+    border: 3px solid #2E8B57;
+    overflow: hidden;
+    height: 100%;
+}
+
+/* Obstáculos dañinos */
+#obstacles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+}
+
+.obstacle {
+    position: absolute;
+    font-size: 2em;
+    z-index: 3;
+    animation: pulse 2s infinite;
+    cursor: pointer;
+    user-select: none;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.obstacle.hit {
+    animation: damage 0.5s ease;
+}
+
+@keyframes damage {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.5); filter: brightness(2) hue-rotate(180deg); }
+}
+
+.emotivity-low {
+    color: #FF0000 !important;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+#moral-tree {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 4em;
+    transition: all 0.5s ease;
+}
+
+#moral-tree.growing {
+    transform: translate(-50%, -50%) scale(1.2);
+    filter: brightness(1.3);
+}
+
+#garden-items {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+}
+
+.garden-flower {
+    position: absolute;
+    font-size: 2em;
+    animation: bloom 0.8s ease-out;
+}
+
+@keyframes bloom {
+    0% { transform: scale(0) rotate(0deg); opacity: 0; }
+    50% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+    100% { transform: scale(1) rotate(360deg); opacity: 1; }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Personaje controlable */
+#emotin-character {
+    position: absolute;
+    font-size: 3em;
+    z-index: 10;
+    transition: all 0.1s ease;
+    cursor: pointer;
+    left: 50px;
+    top: 50px;
+    user-select: none;
+}
+
+#emotin-character:hover {
+    transform: scale(1.1);
+}
+
+/* Semilla que sigue al personaje */
+#following-seed {
+    position: absolute;
+    font-size: 2em;
+    z-index: 9;
+    transition: all 0.3s ease;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Amigo del jardín */
+#friend-character {
+    position: absolute;
+    right: 80px;
+    top: 100px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 10px;
+    border-radius: 15px;
+    border: 2px solid #FFB6C1;
+    z-index: 5;
+    transition: all 0.3s ease;
+}
+
+#friend-character.happy {
+    background: rgba(152, 251, 152, 0.9);
+    border-color: #228B22;
+    transform: scale(1.1);
+    animation: happy-bounce 0.8s ease;
+}
+
+#friend-face {
+    font-size: 4em;
+    margin-bottom: 5px;
+    transition: all 0.3s ease;
+}
+
+#friend-name {
+    font-size: 1.2em;
+    color: #2E8B57;
+    font-weight: bold;
+    margin: 0;
+}
+
+@keyframes happy-bounce {
+    0%, 100% { transform: scale(1.1); }
+    50% { transform: scale(1.3); }
+}
+
+/* Panel de instrucciones */
+#game-panel {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 15px;
+    border: 3px solid #FFB6C1;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.game-phase {
+    margin-bottom: 20px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Semillas en el jardín */
+#emotion-seeds {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 300px;
+}
+
+#emotion-question {
+    font-size: 1.2em;
+    text-align: center;
+    margin-bottom: 15px;
+    color: #2E8B57;
+    font-weight: bold;
+}
+
+#controls {
+    text-align: center;
+    font-size: 1.1em;
+    color: #4B0082;
+}
+
+#controls p {
+    margin: 5px 0;
+}
+
+.seed {
+    font-size: 2.5em;
+    text-align: center;
+    padding: 10px;
+    background: linear-gradient(45deg, #FFE4B5, #F0E68C);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid #DAA520;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    z-index: 5;
+}
+
+.seed:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.seed.selected {
+    background: linear-gradient(45deg, #98FB98, #90EE90);
+    border-color: #228B22;
+    transform: scale(1.2);
+    box-shadow: 0 0 20px rgba(152, 251, 152, 0.8);
+}
+
+.seed.taken {
+    opacity: 0.3;
+    transform: scale(0.8);
+}
+
+.seed.correct {
+    background: linear-gradient(45deg, #98FB98, #90EE90);
+    border-color: #228B22;
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+/* Fase de decisiones */
+#situation-text {
+    font-size: 1.2em;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #4B0082;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+#decision-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.decision-btn {
+    padding: 15px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    font-weight: bold;
+}
+
+.decision-btn.good {
+    background: linear-gradient(45deg, #90EE90, #98FB98);
+    color: #2E8B57;
+}
+
+.decision-btn.neutral {
+    background: linear-gradient(45deg, #FFE4B5, #F0E68C);
+    color: #B8860B;
+}
+
+.decision-btn.bad {
+    background: linear-gradient(45deg, #FFB6C1, #FFA0B4);
+    color: #8B0000;
+}
+
+.decision-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Feedback */
+#feedback {
+    text-align: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    border: 2px solid #FFB6C1;
+}
+
+#feedback-text {
+    font-size: 1.3em;
+    margin-bottom: 20px;
+    color: #2E8B57;
+}
+
+#next-level {
+    padding: 12px 24px;
+    font-size: 1.2em;
+    background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+#next-level:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* Efectos especiales */
+.sparkle {
+    position: absolute;
+    color: #FFD700;
+    font-size: 1.5em;
+    animation: sparkle 1s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes sparkle {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1.5) rotate(360deg); opacity: 0; }
+}
+
+/* Drop zone */
+.drop-zone {
+    border: 3px dashed #FFD700 !important;
+    background: rgba(255, 215, 0, 0.2) !important;
+    transform: scale(1.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #game-area {
+        flex-direction: column;
+    }
+    
+    header h1 {
+        font-size: 2em;
+    }
+    
+    .character {
+        font-size: 3em;
+    }
+    
+    #emotion-seeds {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

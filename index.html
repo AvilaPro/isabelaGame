@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 El Jardín de las Emociones y las Buenas Acciones 🤝</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <header>
+            <h1>🌈 El Jardín de las Emociones 🤝</h1>
+            <div id="score">
+                Flores: <span id="flower-count">0</span> | 
+                Emotividad: <span id="emotivity">100</span>%
+            </div>
+        </header>
+
+        <div id="game-area">
+            <!-- Jardín principal -->
+            <div id="garden">
+                <div id="moral-tree">🌳</div>
+                <div id="garden-items"></div>
+                
+                <!-- Personaje controlable -->
+                <div id="emotin-character">😊</div>
+                
+                <!-- Amigo del jardín -->
+                <div id="friend-character">
+                    <div id="friend-face">😢</div>
+                    <p id="friend-name">Oruga Tina</p>
+                </div>
+                
+                <!-- Semillas de emoción en el jardín -->
+                <div id="emotion-seeds">
+                    <div class="seed" data-emotion="alegria">😊</div>
+                    <div class="seed" data-emotion="tristeza">😢</div>
+                    <div class="seed" data-emotion="enojo">😠</div>
+                    <div class="seed" data-emotion="miedo">😨</div>
+                    <div class="seed" data-emotion="calma">😌</div>
+                    <div class="seed" data-emotion="sorpresa">😲</div>
+                </div>
+                
+                <!-- Obstáculos dañinos -->
+                <div id="obstacles"></div>
+                
+                <!-- Semilla siguiendo al personaje -->
+                <div id="following-seed" class="hidden"></div>
+            </div>
+
+            <!-- Panel de instrucciones -->
+            <div id="game-panel">
+                <!-- Fase 1: Identificación de emociones -->
+                <div id="emotion-phase" class="game-phase">
+                    <p id="emotion-question">¡Mueve a Emotín con las flechas del teclado!<br>Presiona ESPACIO cerca de una semilla para tomarla</p>
+                    <div id="controls">
+                        <p>⬅️ ➡️ ⬆️ ⬇️ para mover</p>
+                        <p>ESPACIO para tomar/soltar semilla 🌱</p>
+                    </div>
+                </div>
+
+                <!-- Fase 2: Decisiones morales -->
+                <div id="decision-phase" class="game-phase hidden">
+                    <p id="situation-text">La Oruga Tina está triste porque perdió su juguete.</p>
+                    
+                    <div id="decision-options">
+                        <button class="decision-btn good" data-decision="good">
+                            Buscaré el juguete de Tina con ella
+                        </button>
+                        <button class="decision-btn neutral" data-decision="neutral">
+                            Le diré a Tina que no llore
+                        </button>
+                        <button class="decision-btn bad" data-decision="bad">
+                            Me reiré de Tina
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback -->
+                <div id="feedback" class="hidden">
+                    <p id="feedback-text"></p>
+                    <button id="next-level">Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
