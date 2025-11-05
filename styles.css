@@ -233,12 +233,15 @@ header h1 {
 /* Semillas en el jardín */
 #emotion-seeds {
     position: absolute;
-    left: 20px;
-    bottom: 20px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    max-width: 300px;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#emotion-seeds .seed {
+    pointer-events: all;
 }
 
 #emotion-question {
@@ -260,6 +263,7 @@ header h1 {
 }
 
 .seed {
+    position: absolute;
     font-size: 2.5em;
     text-align: center;
     padding: 10px;
@@ -275,6 +279,7 @@ header h1 {
     justify-content: center;
     user-select: none;
     z-index: 5;
+    touch-action: manipulation;
 }
 
 .seed:hover {
@@ -407,21 +412,91 @@ header h1 {
     transform: scale(1.1);
 }
 
+.desktop-controls {
+    display: block;
+}
+
+.mobile-controls {
+    display: none;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
+    #game-container {
+        padding: 5px;
+    }
+    
     #game-area {
         flex-direction: column;
+        height: calc(100vh - 80px);
     }
     
     header h1 {
-        font-size: 2em;
+        font-size: 1.5em;
+        margin-bottom: 2px;
     }
     
-    .character {
+    #score {
+        font-size: 1em;
+    }
+    
+    #garden {
+        height: 60vh;
+        min-height: 300px;
+    }
+    
+    #game-panel {
+        height: 35vh;
+        padding: 10px;
+    }
+    
+    #emotin-character {
+        font-size: 2.5em;
+        touch-action: none;
+    }
+    
+    .seed {
+        font-size: 2em;
+        width: 50px;
+        height: 50px;
+    }
+    
+    #friend-character {
+        right: 20px;
+        top: 20px;
+        padding: 5px;
+    }
+    
+    #friend-face {
         font-size: 3em;
     }
     
-    #emotion-seeds {
-        grid-template-columns: repeat(2, 1fr);
+    #friend-name {
+        font-size: 1em;
+    }
+    
+    .obstacle {
+        font-size: 1.5em;
+    }
+    
+    .desktop-controls {
+        display: none;
+    }
+    
+    .mobile-controls {
+        display: block;
+    }
+    
+    #emotion-question {
+        font-size: 1em;
+    }
+    
+    #controls {
+        font-size: 0.9em;
+    }
+    
+    .decision-btn {
+        padding: 10px;
+        font-size: 0.9em;
     }
 }

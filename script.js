@@ -11,6 +11,8 @@ class EmotionGarden {
         this.selectedSeed = null;
         this.followingSeed = null;
         this.obstacles = [];
+        this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        this.isDragging = false;
         
         this.emotions = {
             alegria: { face: '😊', name: 'Alegría' },
@@ -87,6 +89,7 @@ class EmotionGarden {
 
     init() {
         this.createObstacles();
+        this.positionSeedsRandomly();
         this.bindEvents();
         this.startNewLevel();
         this.gameLoop();
@@ -124,24 +127,40 @@ class EmotionGarden {
     }
 
     bindEvents() {
-        document.addEventListener('keydown', (e) => {
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-                e.preventDefault();
-            }
-            
-            if (!this.keys[e.key]) {
-                this.keys[e.key] = true;
-                if (e.key === ' ') {
-                    this.handleSpaceKey();
+        if (!this.isMobile) {
+            document.addEventListener('keydown', (e) => {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                    e.preventDefault();
                 }
+                
+                if (!this.keys[e.key]) {
+                    this.keys[e.key] = true;
+                    if (e.key === ' ') {
+                        this.handleSpaceKey();
+                    }
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                    e.preventDefault();
+                }
+                this.keys[e.key] = false;
+            });
+        } else {
+            this.bindMobileEvents();
+        }
+
+        document.querySelectorAll('.seed').forEach(seed => {
+            if (!this.isMobile) {
+                seed.addEventListener('click', (e) => this.handleSeedClick(e));
+            } else {
+                seed.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.handleSeedClick(e);
+                });
             }
-        });
-        
-        document.addEventListener('keyup', (e) => {
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-                e.preventDefault();
-            }
-            this.keys[e.key] = false;
         });
 
         document.querySelectorAll('.decision-btn').forEach(btn => {
@@ -152,6 +171,75 @@ class EmotionGarden {
             this.startNewLevel();
         });
     }
+    
+    bindMobileEvents() {
+        const player = document.getElementById('emotin-character');
+        const garden = document.getElementById('garden');
+        
+        player.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.isDragging = true;
+            const touch = e.touches[0];
+            this.lastTouch = { x: touch.clientX, y: touch.clientY };
+        });
+        
+        document.addEventListener('touchmove', (e) => {
+            if (!this.isDragging) return;
+            e.preventDefault();
+            
+            const touch = e.touches[0];
+            const gardenRect = garden.getBoundingClientRect();
+            
+            const newX = touch.clientX - gardenRect.left - 25;
+            const newY = touch.clientY - gardenRect.top - 25;
+            
+            const boundedX = Math.max(20, Math.min(newX, gardenRect.width - 80));
+            const boundedY = Math.max(20, Math.min(newY, gardenRect.height - 80));
+            
+            this.playerPosition.x = boundedX;
+            this.playerPosition.y = boundedY;
+            
+            player.style.left = boundedX + 'px';
+            player.style.top = boundedY + 'px';
+            
+            this.checkObstacleCollisions();
+            this.updateFollowingSeed();
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            this.isDragging = false;
+        });
+        
+        // Toque en cualquier parte del jardín para soltar semilla
+        garden.addEventListener('touchend', (e) => {
+            if (this.followingSeed && !this.isDragging) {
+                e.preventDefault();
+                this.dropSeed();
+            }
+        });
+    }
+    
+    handleSeedClick(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        if (this.followingSeed) {
+            // Si ya tiene una semilla, la suelta
+            this.dropSeed();
+        } else {
+            // Si no tiene semilla, toma una
+            const seed = event.target;
+            if (!seed.classList.contains('taken')) {
+                this.selectedSeed = seed.dataset.emotion;
+                seed.classList.add('taken');
+                
+                const followingSeed = document.getElementById('following-seed');
+                followingSeed.textContent = seed.textContent;
+                followingSeed.classList.remove('hidden');
+                this.followingSeed = followingSeed;
+            }
+        }
+    }
 
     gameLoop() {
         this.updatePlayerMovement();
@@ -159,6 +247,8 @@ class EmotionGarden {
     }
 
     updatePlayerMovement() {
+        if (this.isMobile && this.isDragging) return;
+        
         const player = document.getElementById('emotin-character');
         const garden = document.getElementById('garden');
         const speed = 4;
@@ -316,7 +406,7 @@ class EmotionGarden {
             Math.pow(friendRect.top - playerRect.top, 2)
         );
         
-        if (distance < 100) {
+        if (distance < (this.isMobile ? 120 : 100)) {
             this.deliverSeedToFriend();
         } else {
             this.returnSeed();
@@ -358,6 +448,23 @@ class EmotionGarden {
         this.selectedSeed = null;
     }
 
+    positionSeedsRandomly() {
+        const garden = document.getElementById('garden');
+        
+        setTimeout(() => {
+            const gardenRect = garden.getBoundingClientRect();
+            const seeds = document.querySelectorAll('.seed');
+            
+            seeds.forEach(seed => {
+                const x = 60 + Math.random() * (gardenRect.width - 200);
+                const y = 60 + Math.random() * (gardenRect.height - 200);
+                
+                seed.style.left = x + 'px';
+                seed.style.top = y + 'px';
+            });
+        }, 100);
+    }
+    
     startNewLevel() {
         this.currentPhase = 'emotion';
         this.showEmotionPhase();
@@ -372,6 +479,7 @@ class EmotionGarden {
         player.style.top = '50px';
         
         this.createObstacles();
+        this.positionSeedsRandomly();
     }
 
     generateRandomSituation() {
